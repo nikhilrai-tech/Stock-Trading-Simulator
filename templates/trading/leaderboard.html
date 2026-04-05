@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard - Stock Trading Simulator{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">🏆 Leaderboard (Top 10 Traders)</h2>
+    
+    <table class="table table-dark table-hover">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Trader</th>
+                <th>Cash Balance</th>
+                <th>Holdings Value</th>
+                <th>Total Portfolio</th>
+                <th>Profit/Loss</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for portfolio in leaderboard %}
+            <tr>
+                <!-- Rank -->
+                <td><strong>#{{ forloop.counter }}</strong></td>
+
+                <!-- Username -->
+                <td>{{ portfolio.user.username }}</td>
+
+                <!-- Cash -->
+                <td>₹{{ portfolio.cash_balance|floatformat:2 }}</td>
+
+                <!-- Holdings -->
+                <td>₹{{ portfolio.holdings_value|floatformat:2 }}</td>
+
+                <!-- Total -->
+                <td>₹{{ portfolio.total_value|floatformat:2 }}</td>
+
+                <!-- Profit/Loss -->
+                {% with profit=portfolio.total_value|add:"-1000000" %}
+                <td class="{% if profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    ₹{{ profit|floatformat:2 }}
+                </td>
+                {% endwith %}
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No portfolios yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Market Stocks - Stock Trading Simulator{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-chart-line"></i> Market Stocks</h2>
+        
+        <!-- Search Bar -->
+        <form method="GET" class="d-flex" style="width: 350px;">
+            <input type="text" 
+                   name="q" 
+                   class="form-control me-2" 
+                   placeholder="Search stock symbol or name..." 
+                   value="{{ query }}">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="row">
+        {% for stock in stocks %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title mb-1">{{ stock.symbol }}</h5>
+                            <p class="text-muted small mb-0">{{ stock.name }}</p>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-1">₹{{ stock.last_price|floatformat:2 }}</h5>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up"></i> Live
+                            </small>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+                        <!-- Buy Button -->
+                        <a href="{% url 'buy_stock' stock.symbol %}" 
+                           class="btn btn-success btn-sm flex-fill">
+                            <i class="fas fa-arrow-up"></i> Buy
+                        </a>
+                        
+                        <!-- Sell Button -->
+                        <a href="{% url 'sell_stock' stock.symbol %}" 
+                           class="btn btn-danger btn-sm flex-fill">
+                            <i class="fas fa-arrow-down"></i> Sell
+                        </a>
+                        
+                        <!-- Watchlist Button -->
+                        <a href="{% url 'add_watchlist' stock.symbol %}" 
+                           class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-star"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    No stocks found. Try different search term.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

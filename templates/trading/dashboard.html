@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Stock Trading Simulator{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Welcome, {{ request.user.username }} 👋</h2>
+    
+    <!-- Portfolio Summary Cards -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5>Cash Balance</h5>
+                    <h3>₹{{ portfolio.cash_balance|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5>Total Portfolio Value</h5>
+                    <h3>₹{{ portfolio.total_value|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white {% if portfolio.total_value >= 1000000 %}bg-success{% else %}bg-danger{% endif %}">
+                <div class="card-body">
+                    <h5>Total P&L</h5>
+                    <h3>₹{{ portfolio.total_value|floatformat:2|add:"-1000000" }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Holdings -->
+    <h4 class="mt-5 mb-3">Your Holdings</h4>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Stock</th>
+                    <th>Qty</th>
+                    <th>Avg Buy Price</th>
+                    <th>Current Price</th>
+                    <th>Value</th>
+                    <th>P&L</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for holding in holdings %}
+                <tr>
+                    <td><strong>{{ holding.stock.symbol }}</strong><br><small>{{ holding.stock.name }}</small></td>
+                    <td>{{ holding.quantity }}</td>
+                    <td>₹{{ holding.avg_buy_price|floatformat:2 }}</td>
+                    <td>₹{{ holding.stock.last_price|floatformat:2 }}</td>
+                    <td>₹{{ holding.current_value|floatformat:2 }}</td>
+                    <td class="{% if holding.unrealized_pnl >= 0 %}positive{% else %}negative{% endif %}">
+                        ₹{{ holding.unrealized_pnl|floatformat:2 }}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'buy_stock' holding.stock.symbol %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm d-inline" style="width:70px;">
+                            <button class="btn btn-sm btn-success">Buy</button>
+                        </form>
+                        <form method="post" action="{% url 'sell_stock' holding.stock.symbol %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm d-inline" style="width:70px;">
+                            <button class="btn btn-sm btn-danger">Sell</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4">No holdings yet. Start buying stocks from Market!</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Market Stocks -->
+    <h4 class="mt-5 mb-3">Market Stocks</h4>
+    <div class="row">
+        {% for stock in stocks %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6>{{ stock.symbol }}</h6>
+                    <h5 class="text-success">₹{{ stock.last_price|floatformat:2 }}</h5>
+                    <a href="{% url 'buy_stock' stock.symbol %}" class="btn btn-success btn-sm w-100 mt-2">Trade</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}
